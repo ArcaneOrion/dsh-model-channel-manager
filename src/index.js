@@ -855,6 +855,19 @@ export function apply(ctx, config) {
             return { id: provider, name: cfg ? cfg.virtualModel.name : provider };
         },
         providerRetryPolicy() { return undefined; },
+        // rc.4 运行时契约：token meter 的每次 measure 都按「虚拟路由」查
+        // adapter.imageRequestPricing（切模型压缩的第一步就是 measure），
+        // 图片投影则查 adapter.imageRequestTarget。基类 LlmAdapter 给了默认实现，
+        // 但本适配器是对象字面量鸭子类型注册、不继承基类——缺方法时
+        // llm.imageRequestPricing 的 `?.` 只保护 provider 不存在，不保护方法不存在，
+        // 于是抛 `adapter.imageRequestPricing is not a function` 并被 compaction
+        // 包成 MODEL_SWITCH_COMPACTION_FAILED。这里保持基类语义：
+        // 不声明供应商侧图片定价（让 token meter 走中性估算），图片投影保留原
+        // 尺寸/字节（真正的缩放编码交给下游真实适配器）。
+        imageRequestPricing(_provider, _model) { return undefined; },
+        imageRequestTarget(_provider, _model, image) {
+            return { width: image.width, height: image.height, maxImageBytes: image.bytes, imageTargetBytes: image.bytes };
+        },
         async listModels(provider) {
             const id = groupOfRoute(provider) || provider;
             const cfg = pullConfig().groups.find((g) => g.id === id);

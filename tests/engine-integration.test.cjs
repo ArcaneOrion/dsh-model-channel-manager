@@ -197,3 +197,21 @@ test('引擎集成：effect disposer 全部可执行（卸载不留悬挂 interv
   );
   assert.doesNotThrow(() => disposeAll(), 'disposer 不应抛错');
 });
+
+test('引擎集成：虚拟路由实现 rc.4 图片契约（缺失会让切模型压缩失败）', async () => {
+  const { adapter, disposeAll } = await setup(
+    [group('img', 'primary', [{ provider: 'p1', model: 'm1' }])],
+    () => okStream('x'),
+  );
+  try {
+    // token meter 每次 measure 都无条件调它；缺方法时 compaction 抛 TypeError。
+    assert.equal(typeof adapter.imageRequestPricing, 'function', '必须实现 imageRequestPricing');
+    assert.equal(adapter.imageRequestPricing(ROUTE + 'img', 'virtual'), undefined, '虚拟路由不声明供应商侧图片定价');
+    // 图片投影默认保留原尺寸/字节，真正的缩放编码交给下游真实适配器。
+    const image = { width: 640, height: 480, bytes: 1234 };
+    assert.deepEqual(
+      adapter.imageRequestTarget(ROUTE + 'img', 'virtual', image),
+      { width: 640, height: 480, maxImageBytes: 1234, imageTargetBytes: 1234 },
+    );
+  } finally { disposeAll(); }
+});

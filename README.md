@@ -1,8 +1,14 @@
 # @arcaneorion/dsh-model-channel-manager
 
-DSH 的模型渠道管理插件：提供商与模型编辑、轮询故障转移、真实模型测试和健康统计。当前版本 **0.4.0**，针对 DSH **0.2.0-rc.1**。
+DSH 的模型渠道管理插件：提供商与模型编辑、轮询故障转移、真实模型测试和健康统计。当前版本 **0.5.0**，针对 DSH **0.3.0-rc.4**。
 
 模型选择器是独立插件 `@arcaneorion/dsh-model-selector-search`；本包占用 `conversation.view` 的「模型配置」页签。
+
+## 0.5.0 的变化
+
+适配 DSH 0.3.0-rc.4 的适配器契约：虚拟路由补齐 `imageRequestPricing` / `imageRequestTarget`。token meter 每次计量都会按当前路由查图片定价，缺这两个方法时切换到轮询路由会以 `MODEL_SWITCH_COMPACTION_FAILED` 失败，压缩也因此无法工作。现在虚拟路由不声明供应商侧图片定价（走中性估算），图片投影保留原尺寸和字节，缩放编码仍由下游真实适配器负责。
+
+`package.json` 的 `engines.dsh` 声明为 `^0.3.0-rc.4`；仍运行 0.2.x 宿主的 profile 需要先升级 DSH。
 
 ## 0.4.0 的变化
 

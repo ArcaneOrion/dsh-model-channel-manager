@@ -1,8 +1,11 @@
 {
   "name": "@arcaneorion/dsh-model-channel-manager",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "type": "module",
   "main": "src/index.js",
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
   "scripts": {
     "test": "node --expose-internals --test \"tests/*.test.cjs\"",
     "test:framework": "node --test tests/framework/volatile-rollback.cjs",
